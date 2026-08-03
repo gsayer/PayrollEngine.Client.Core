@@ -20,14 +20,15 @@ public sealed class AttributeRouteTests
         var context = new RootServiceContext();
 
         await service.GetAttributeAsync(context, 42, "example.attribute");
-        await service.SetAttributeAsync(context, 42, "example.attribute", "value");
+        await service.SetAttributeAsync(context, 42, "example.attribute", "\"value\"");
         await service.DeleteAttributeAsync(context, 42, "example.attribute");
 
         Assert.Equal(
         [
-            new RequestRecord(HttpMethod.Get, "/api/tenants/42/attributes/example.attribute"),
-            new RequestRecord(HttpMethod.Post, "/api/tenants/42/attributes/example.attribute"),
-            new RequestRecord(HttpMethod.Delete, "/api/tenants/42/attributes/example.attribute"),
+            new RequestRecord(HttpMethod.Get, "/api/tenants/42/attributes/example.attribute", null, null),
+            new RequestRecord(
+                HttpMethod.Post, "/api/tenants/42/attributes/example.attribute", "application/json", "\"value\""),
+            new RequestRecord(HttpMethod.Delete, "/api/tenants/42/attributes/example.attribute", null, null),
         ], handler.Requests);
     }
 
@@ -44,31 +45,37 @@ public sealed class AttributeRouteTests
         var context = new RootServiceContext();
 
         await service.GetAttributeAsync(context, 42, "example.attribute");
-        await service.SetAttributeAsync(context, 42, "example.attribute", "value");
+        await service.SetAttributeAsync(context, 42, "example.attribute", "\"value\"");
         await service.DeleteAttributeAsync(context, 42, "example.attribute");
 
         Assert.Equal(
         [
-            new RequestRecord(HttpMethod.Get, "/api/shares/regulations/42/attributes/example.attribute"),
-            new RequestRecord(HttpMethod.Post, "/api/shares/regulations/42/attributes/example.attribute"),
-            new RequestRecord(HttpMethod.Delete, "/api/shares/regulations/42/attributes/example.attribute"),
+            new RequestRecord(
+                HttpMethod.Get, "/api/shares/regulations/42/attributes/example.attribute", null, null),
+            new RequestRecord(HttpMethod.Post, "/api/shares/regulations/42/attributes/example.attribute",
+                "application/json", "\"value\""),
+            new RequestRecord(
+                HttpMethod.Delete, "/api/shares/regulations/42/attributes/example.attribute", null, null),
         ], handler.Requests);
     }
 
-    private sealed record RequestRecord(HttpMethod Method, string Path);
+    private sealed record RequestRecord(HttpMethod Method, string Path, string? MediaType, string? Body);
 
     private sealed class RecordingHandler : HttpMessageHandler
     {
         public List<RequestRecord> Requests { get; } = [];
 
-        protected override Task<HttpResponseMessage> SendAsync(
+        protected override async Task<HttpResponseMessage> SendAsync(
             HttpRequestMessage request, CancellationToken cancellationToken)
         {
-            Requests.Add(new RequestRecord(request.Method, request.RequestUri!.AbsolutePath));
-            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            var body = request.Content is null ? null :
+                await request.Content.ReadAsStringAsync(cancellationToken);
+            Requests.Add(new RequestRecord(request.Method, request.RequestUri!.AbsolutePath,
+                request.Content?.Headers.ContentType?.MediaType, body));
+            return new HttpResponseMessage(HttpStatusCode.OK)
             {
                 Content = new StringContent("\"value\"", Encoding.UTF8, "application/json"),
-            });
+            };
         }
     }
 }
