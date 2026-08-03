@@ -27,7 +27,8 @@ public sealed class AttributeRouteTests
         [
             new RequestRecord(HttpMethod.Get, "/api/tenants/42/attributes/example.attribute", null, null),
             new RequestRecord(
-                HttpMethod.Post, "/api/tenants/42/attributes/example.attribute", "application/json", "\"value\""),
+                HttpMethod.Post, "/api/tenants/42/attributes/example.attribute",
+                "application/json", "\"\\\"value\\\"\""),
             new RequestRecord(HttpMethod.Delete, "/api/tenants/42/attributes/example.attribute", null, null),
         ], handler.Requests);
     }
@@ -53,7 +54,7 @@ public sealed class AttributeRouteTests
             new RequestRecord(
                 HttpMethod.Get, "/api/shares/regulations/42/attributes/example.attribute", null, null),
             new RequestRecord(HttpMethod.Post, "/api/shares/regulations/42/attributes/example.attribute",
-                "application/json", "\"value\""),
+                "application/json", "\"\\\"value\\\"\""),
             new RequestRecord(
                 HttpMethod.Delete, "/api/shares/regulations/42/attributes/example.attribute", null, null),
         ], handler.Requests);
