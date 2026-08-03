@@ -678,7 +678,10 @@ public sealed class PayrollHttpClient : IDisposable
         ArgumentException.ThrowIfNullOrWhiteSpace(attributeValue);
 
         LogStopwatch.Start(GetLogName(nameof(PostAttributeAsync), requestUri));
-        using var response = await HttpClient.PostAsync(requestUri, DefaultJsonSerializer.SerializeJson(attributeValue));
+        // Attribute endpoints bind the request body to a string before parsing that string as JSON.
+        // Force the generic overload so the JSON document is transported as a JSON string.
+        using var response = await HttpClient.PostAsync(
+            requestUri, DefaultJsonSerializer.SerializeJson<string>(attributeValue));
         LogStopwatch.Stop(GetLogName(nameof(PostAttributeAsync), requestUri));
 
         await EnsureSuccessResponse(response);

@@ -41,7 +41,7 @@ public static class ApiEndpoints
 
     /// <summary>The shared regulation attributes URL</summary>
     public static string SharesRegulationAttributesUrl(int shareId) =>
-        $"{TenantApiEndpoints.TenantUrl(shareId)}/{AttributesPath()}";
+        $"{SharesRegulationUrl(shareId)}/{AttributesPath()}";
     /// <summary>The shared regulation attribute URL</summary>
     public static string SharesRegulationAttributeUrl(int shareId, string attributeName) =>
         $"{SharesRegulationAttributesUrl(shareId)}/{attributeName}";
